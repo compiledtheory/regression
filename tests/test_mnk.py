@@ -41,3 +41,11 @@ def test_nan_value_raises_value_error():
 
     with pytest.raises(ValueError):
         MNK(x, y).mnk()
+
+def test_task1_prediction_and_third_residual():
+    x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    y = np.array([2.0, 4.0, 5.0, 4.0, 5.0])
+    model = MNK(x, y)
+
+    assert np.isclose(model.predict(2.5), 3.7, atol=1e-10)
+    assert np.isclose(model.residuals()[2], 1.0, atol=1e-10)

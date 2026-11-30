@@ -20,6 +20,30 @@ class MNK:
         self.x = x_arr
         self.y = y_arr
 
+    @classmethod
+    def from_file(
+        cls,
+        path: str,
+        x_col: str,
+        y_col: str,
+    ) -> "MNK":
+        df = pd.read_csv(path)
+        if x_col not in df.columns or y_col not in df.columns:
+            raise KeyError(
+                f"Columns {x_col!r} and/or {y_col!r} not found in {path!r}. "
+                f"Available: {list(df.columns)}"
+            )
+        return cls(df[x_col].to_numpy(), df[y_col].to_numpy())
+
+    @classmethod
+    def from_dataframe(cls, df: pd.DataFrame, x_col: str, y_col: str) -> "MNK":
+        if x_col not in df.columns or y_col not in df.columns:
+            raise KeyError(
+                f"Columns {x_col!r} and/or {y_col!r} not found. "
+                f"Available: {list(df.columns)}"
+            )
+        return cls(df[x_col].to_numpy(), df[y_col].to_numpy())
+
     @property
     def avg_x(self) -> float:
         return float(np.mean(self.x))
@@ -227,3 +251,26 @@ class MNK:
 
         fig.tight_layout()
         return fig, axes
+
+    def evaluate(
+        self, x_test: np.ndarray, y_test: np.ndarray
+    ) -> dict[str, float]:
+        x_arr = np.asarray(x_test, dtype=float)
+        y_arr = np.asarray(y_test, dtype=float)
+        y_pred = np.asarray(self.predict(x_arr), dtype=float)
+        err = y_arr - y_pred
+
+        rmse = float(np.sqrt(np.mean(err**2)))
+        mae = float(np.mean(np.abs(err)))
+        tss_test = float(np.sum((y_arr - np.mean(y_arr)) ** 2))
+        r2_test = 1.0 - float(np.sum(err**2)) / tss_test
+
+        baseline_err = y_arr - self.avg_y
+        baseline_rmse = float(np.sqrt(np.mean(baseline_err**2)))
+
+        return {
+            "rmse": rmse,
+            "mae": mae,
+            "r2": r2_test,
+            "baseline_rmse": baseline_rmse,
+        }

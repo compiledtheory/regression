@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from mnk import MNK
+from src.mnk import MNK
 
 
 class NoiseSimulation:
